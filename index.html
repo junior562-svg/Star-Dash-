@@ -1,0 +1,462 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STAR DASH</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #080b19;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.game {
+    width: 100%;
+    max-width: 440px;
+    background: linear-gradient(160deg, #171d3c, #0d1025);
+    border: 1px solid #343d70;
+    border-radius: 25px;
+    padding: 22px;
+    box-shadow: 0 0 45px #536dfe22;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+header h1 {
+    font-size: 35px;
+    letter-spacing: 5px;
+    color: #f8d65c;
+    text-shadow: 0 0 20px #f8d65c66;
+}
+
+header p {
+    color: #aab2d5;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.stat {
+    flex: 1;
+    text-align: center;
+    padding: 12px 5px;
+    background: #242b50;
+    border-radius: 12px;
+}
+
+.stat small {
+    display: block;
+    color: #aab2d5;
+    font-size: 10px;
+    margin-bottom: 5px;
+}
+
+.stat strong {
+    font-size: 19px;
+    color: #ffe078;
+}
+
+#gameArea {
+    position: relative;
+    width: 100%;
+    height: 440px;
+    overflow: hidden;
+    border-radius: 17px;
+    border: 1px solid #444f91;
+    background:
+        radial-gradient(circle at 20% 20%, #252e62 0%, transparent 35%),
+        radial-gradient(circle at 80% 70%, #25204c 0%, transparent 35%),
+        #090d22;
+}
+
+#gameArea::before {
+    content: "✦       ·        ✧       ·       ✦";
+    position: absolute;
+    top: 20px;
+    left: 15px;
+    color: #aebcff;
+    opacity: .4;
+    letter-spacing: 12px;
+    pointer-events: none;
+}
+
+.player {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 48px;
+    height: 48px;
+    font-size: 39px;
+    text-align: center;
+    filter: drop-shadow(0 0 12px #72a4ff);
+    z-index: 2;
+}
+
+.item {
+    position: absolute;
+    top: -35px;
+    font-size: 27px;
+    user-select: none;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: #080b19cc;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 25px;
+    z-index: 5;
+}
+
+.overlay h2 {
+    color: #ffe078;
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.overlay p {
+    color: #c1c9e7;
+    line-height: 1.6;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 14px 27px;
+    background: linear-gradient(135deg, #f9d45c, #f49b42);
+    color: #171323;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:active {
+    transform: scale(.95);
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 17px;
+}
+
+.controls button {
+    width: 85px;
+    font-size: 23px;
+    padding: 12px;
+    background: #29345f;
+    color: white;
+    border: 1px solid #5969a5;
+    touch-action: none;
+}
+
+.tip {
+    text-align: center;
+    color: #9da8d0;
+    font-size: 11px;
+    margin-top: 15px;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <header>
+        <h1>STAR DASH</h1>
+        <p>PEGUE ESTRELAS E DESVIE DOS METEOROS!</p>
+    </header>
+
+    <div class="stats">
+        <div class="stat">
+            <small>PONTOS</small>
+            <strong id="score">0</strong>
+        </div>
+
+        <div class="stat">
+            <small>VIDAS</small>
+            <strong id="lives">❤️❤️❤️</strong>
+        </div>
+
+        <div class="stat">
+            <small>RECORDE</small>
+            <strong id="record">0</strong>
+        </div>
+    </div>
+
+    <div id="gameArea">
+
+        <div class="player" id="player">🚀</div>
+
+        <div class="overlay" id="overlay">
+            <h2>🌟 STAR DASH</h2>
+            <p>
+                Colete estrelas para ganhar pontos.<br>
+                Desvie dos meteoros para sobreviver!
+            </p>
+            <button onclick="startGame()">JOGAR AGORA</button>
+        </div>
+
+    </div>
+
+    <div class="controls">
+        <button id="left">◀</button>
+        <button id="right">▶</button>
+    </div>
+
+    <p class="tip">
+        Use as setas do teclado ou os botões para movimentar a nave.
+    </p>
+
+</div>
+
+<script>
+
+const area = document.getElementById("gameArea");
+const player = document.getElementById("player");
+const overlay = document.getElementById("overlay");
+
+let score = 0;
+let lives = 3;
+let record = Number(localStorage.getItem("starRecord")) || 0;
+let playerX = 50;
+let objects = [];
+let running = false;
+let keys = {};
+let lastSpawn = 0;
+let lastTime = 0;
+let animation;
+let speed = 2.5;
+
+document.getElementById("record").textContent = record;
+
+function updateStats() {
+    document.getElementById("score").textContent = score;
+    document.getElementById("lives").textContent =
+        "❤️".repeat(lives);
+    document.getElementById("record").textContent = record;
+}
+
+function startGame() {
+    cancelAnimationFrame(animation);
+
+    objects.forEach(obj => obj.el.remove());
+    objects = [];
+
+    score = 0;
+    lives = 3;
+    playerX = 50;
+    speed = 2.5;
+    lastSpawn = 0;
+
+    player.style.left = "50%";
+    updateStats();
+
+    overlay.classList.add("hidden");
+
+    running = true;
+    lastTime = performance.now();
+
+    animation = requestAnimationFrame(loop);
+}
+
+function createObject() {
+    const isStar = Math.random() < 0.65;
+
+    const el = document.createElement("div");
+    el.className = "item";
+    el.textContent = isStar ? "⭐" : "☄️";
+
+    const x = Math.random() * 88 + 6;
+
+    el.style.left = x + "%";
+    area.appendChild(el);
+
+    objects.push({
+        el,
+        x,
+        y: -35,
+        type: isStar ? "star" : "meteor"
+    });
+}
+
+function movePlayer(direction) {
+    if (!running) return;
+
+    playerX += direction * 3.5;
+    playerX = Math.max(6, Math.min(94, playerX));
+
+    player.style.left = playerX + "%";
+}
+
+function loop(time) {
+    if (!running) return;
+
+    const delta = Math.min((time - lastTime) / 16.67, 2);
+    lastTime = time;
+
+    // Movimentação
+    if (keys["ArrowLeft"] || keys["a"]) {
+        movePlayer(-1 * delta);
+    }
+
+    if (keys["ArrowRight"] || keys["d"]) {
+        movePlayer(1 * delta);
+    }
+
+    // Criar objetos
+    if (time - lastSpawn > 750) {
+        createObject();
+        lastSpawn = time;
+    }
+
+    // Aumentar dificuldade
+    speed = 2.5 + Math.floor(score / 10) * 0.15;
+
+    const playerRect = player.getBoundingClientRect();
+
+    // Movimentar objetos
+    objects.forEach((obj, index) => {
+        obj.y += speed * delta;
+        obj.el.style.top = obj.y + "px";
+
+        const objectRect = obj.el.getBoundingClientRect();
+
+        const collision =
+            playerRect.left < objectRect.right - 5 &&
+            playerRect.right > objectRect.left + 5 &&
+            playerRect.top < objectRect.bottom - 5 &&
+            playerRect.bottom > objectRect.top + 5;
+
+        if (collision) {
+            if (obj.type === "star") {
+                score += 1;
+                updateStats();
+            } else {
+                lives--;
+                updateStats();
+
+                if (lives <= 0) {
+                    endGame();
+                }
+            }
+
+            obj.el.remove();
+            objects.splice(index, 1);
+            return;
+        }
+
+        // Objeto saiu da tela
+        if (obj.y > area.clientHeight) {
+            obj.el.remove();
+            objects.splice(index, 1);
+        }
+    });
+
+    if (running) {
+        animation = requestAnimationFrame(loop);
+    }
+}
+
+function endGame() {
+    running = false;
+
+    if (score > record) {
+        record = score;
+        localStorage.setItem("starRecord", record);
+    }
+
+    updateStats();
+
+    overlay.innerHTML = `
+        <h2>FIM DE JOGO!</h2>
+        <p>
+            Sua pontuação foi de <strong>${score}</strong> pontos!<br>
+            Recorde: <strong>${record}</strong>
+        </p>
+        <button onclick="startGame()">JOGAR NOVAMENTE</button>
+    `;
+
+    overlay.classList.remove("hidden");
+}
+
+document.addEventListener("keydown", e => {
+    if (["ArrowLeft", "ArrowRight", " "].includes(e.key)) {
+        e.preventDefault();
+    }
+
+    keys[e.key] = true;
+});
+
+document.addEventListener("keyup", e => {
+    keys[e.key] = false;
+});
+
+// Controles para celular
+function setupButton(id, direction) {
+    const btn = document.getElementById(id);
+
+    btn.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        keys[direction] = true;
+    });
+
+    btn.addEventListener("pointerup", () => {
+        keys[direction] = false;
+    });
+
+    btn.addEventListener("pointerleave", () => {
+        keys[direction] = false;
+    });
+
+    btn.addEventListener("pointercancel", () => {
+        keys[direction] = false;
+    });
+}
+
+setupButton("left", "ArrowLeft");
+setupButton("right", "ArrowRight");
+
+updateStats();
+
+</script>
+
+</body>
+</html>
